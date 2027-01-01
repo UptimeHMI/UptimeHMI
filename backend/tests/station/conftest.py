@@ -161,3 +161,8 @@ def spare_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         return probe.getsockname()[1]
+
+
+def password_in(listed: str, name: str) -> str:
+    """The password an account list was written with; the accounts made from it hold only its hash."""
+    return json.loads(listed)[name]["password"]

@@ -4,6 +4,7 @@ import sys
 import pytest
 
 from station.server.config import Account
+from station.server.passwords import check_value
 from station.storage.files import load_json
 from tests.station.conftest import cookie_of, wait_for
 from tests.station.projects_setup import Host
@@ -112,7 +113,10 @@ def test_a_file_in_use_leaves_the_whole_project(host):
 def test_only_an_admin_deletes_and_the_log_says_who(tmp_path):
     host = Host(
         tmp_path / "projects",
-        {"boss": Account(PASSWORD, "admin"), "sam": Account(PASSWORD, "engineer")},
+        {
+            "boss": Account(check_value(PASSWORD), "admin"),
+            "sam": Account(check_value(PASSWORD), "engineer"),
+        },
     )
     try:
         boss, sam = (

@@ -25,7 +25,7 @@ UptimeHMI is designed for local-first plant networks where browser panels intera
 
 ## Authentication, sessions, and roles
 
-- **Accounts**: Configured via `UPTIME_HMI_ACCOUNTS` (or `server/server.json`, or `data/accounts.json` for users created on the page). Without any, a loopback server treats every visitor as the local engineer until that person creates the first admin. Passwords must be at least 14 characters and are compared with `hmac.compare_digest`. Failed logins trigger a 1.5 s global cooldown (`429`).
+- **Accounts**: Configured via `UPTIME_HMI_ACCOUNTS` (or `server/server.json`, or `data/accounts.json` for users created on the page). Without any, a loopback server treats every visitor as the local engineer until that person creates the first admin. Passwords must be at least 14 characters. Only a salted scrypt hash of each (`N=2^14, r=8, p=1`) is kept in memory and in the files; passwords in plain text, from an older version or typed by hand, are replaced when the server starts. An unknown name takes as long to refuse as a wrong password. Failed logins trigger a 1.5 s global cooldown (`429`).
 - **Sessions**: Random 256-bit hex tokens (`secrets.token_hex(32)`) stored in memory with an 8-hour lifetime (`SESSION_MS`). Cookies use `HttpOnly; SameSite=Strict; Path=/`, plus `Secure` and the `__Host-` prefix when TLS is active.
 - **Sign-in log**: The projects server records sign-ins, sign-outs and refused attempts in `data/sign-ins/*.jsonl`, readable and deletable through the API by Admins only. A deletion is logged. Passwords and unknown names are never written. The files are not tamper-evident against somebody with access to the data folder.
 - **Usage ping**: The projects server sends its version and running time per day under a random ID to `ping.uptimehmi.com` when it starts and every 2 hours, unless an Admin or `UPTIME_HMI_USAGE_PING=0` turned it off. It is a one-way HTTPS request: the answer is not read, and nothing is downloaded or updated. See [Usage ping](../guide/administration.md#usage-ping).
@@ -110,7 +110,8 @@ Event scripts (`Station.script_write`) enforce the same sequence, `plcLock`, `wr
 
 ## Known limitations
 
-- Account passwords in `server/server.json`, `data/accounts.json` and `UPTIME_HMI_ACCOUNTS`, PLC passwords in `opc-client/logins.json`, as well as SMTP passwords in `station.sqlite`, are stored in plaintext (not hashed/encrypted at rest); protect host filesystem permissions accordingly.
+- PLC passwords in `opc-client/logins.json` and SMTP passwords in `station.sqlite` are stored in plaintext, because the server needs them to sign in elsewhere. Protect host filesystem permissions accordingly.
+- An account password given as `password` in `UPTIME_HMI_ACCOUNTS` is in plaintext wherever you keep that variable. Give a `passwordHash` instead.
 - Sessions are stored in process memory and cleared on server restart.
 - Data-logging and sequence-host Bearer grants (`grants.json`) and machine tokens (`hosts.json`) store only SHA-256 hashes, but do not expire automatically until revoked or replaced.
 - `STATION_CSP` allows `img-src http: https:` so camera widgets can display network camera streams, and `connect-src http://127.0.0.1:*` for the local client data logger.

@@ -1,6 +1,5 @@
 """Signing in and out, and who a request comes from."""
 
-import hmac
 import re
 import secrets
 from collections.abc import Callable, Mapping
@@ -12,6 +11,7 @@ from fastapi.responses import Response
 
 from station.core import wire
 from station.server.config import Account
+from station.server.passwords import NO_PASSWORD, matches
 from station.server.replies import Json, Reply, json_body
 
 SESSION_MS = 8 * 3600_000
@@ -57,9 +57,6 @@ class Sessions:
         self._flags = "; Path=/; HttpOnly; SameSite=Strict" + ("; Secure" if tls else "")
         self._sessions: dict[str, tuple[dict[str, Any], int]] = {}
         self._next_login = 0
-
-    def accepts(self, account: Account, password: str) -> bool:
-        return hmac.compare_digest(account.password.encode(), password.encode())
 
     def open_session(self, user: dict[str, Any]) -> str:
         """Start a session; returns its cookie."""
@@ -131,9 +128,9 @@ class Sessions:
                 raise Reply(429, "Wait a moment before trying again")
             account = self.accounts.get(name) if isinstance(name, str) else None
             if (
-                account is None
-                or not isinstance(password, str)
-                or not self.accepts(account, password)
+                not isinstance(password, str)
+                or not matches(account.check if account else NO_PASSWORD, password)
+                or account is None
             ):
                 self._next_login = wire.now() + 1500
                 # An unknown name is not kept: people type their password there by mistake.

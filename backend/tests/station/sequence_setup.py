@@ -12,19 +12,19 @@ from tests.station.conftest import (
     Loop,
     Served,
     cookie_of,
+    password_in,
 )
 from tests.station.plc_tags import COMMAND, SETPOINT, TANK, FakeLink
 
-ACCOUNTS = accounts_from(
-    json.dumps(
-        {
-            "admin": {"role": "admin", "password": "example-admin-password"},
-            "eng": {"role": "engineer", "password": "example-engineer-pass"},
-            "op": {"role": "operator", "password": "example-operator-pass"},
-            "viewer": {"role": "viewer", "password": "example-viewer-password"},
-        }
-    )
+LISTED = json.dumps(
+    {
+        "admin": {"role": "admin", "password": "example-admin-password"},
+        "eng": {"role": "engineer", "password": "example-engineer-pass"},
+        "op": {"role": "operator", "password": "example-operator-pass"},
+        "viewer": {"role": "viewer", "password": "example-viewer-password"},
+    }
 )
+ACCOUNTS = accounts_from(LISTED)
 
 
 MAPPINGS = [SETPOINT, TANK, COMMAND]
@@ -60,7 +60,7 @@ class Host(Served):
 
     def login(self, name):
         return cookie_of(
-            self.post("/api/login", {"name": name, "password": ACCOUNTS[name].password})
+            self.post("/api/login", {"name": name, "password": password_in(LISTED, name)})
         )
 
     def config(self, cookie, project="north"):

@@ -5,6 +5,7 @@ import pytest
 from station.core.wire import InputError
 from station.runtime.station import Station
 from station.server.config import accounts_from
+from station.server.passwords import matches
 from station.server.projects import create_projects_app
 from station.server.sessions import can_engineer
 from tests.station.conftest import Served, cookie_of
@@ -97,11 +98,9 @@ def test_admin_lists_creates_updates_and_deletes_accounts_live(host):
     assert host.get("/api/me", watch).json()["projects"] == ["north", "south"]
     saved = json.loads(host.settings.read_text(encoding="utf-8"))
     assert saved["host"] == "127.0.0.1"
-    assert saved["accounts"]["watch"] == {
-        "role": "viewer",
-        "password": "example-viewer-password",
-        "projects": ["north", "south"],
-    }
+    check = saved["accounts"]["watch"].pop("passwordHash")
+    assert matches(check, "example-viewer-password")
+    assert saved["accounts"]["watch"] == {"role": "viewer", "projects": ["north", "south"]}
 
     # Updating without a password keeps it; the changed user signs in again with the new role.
     assert (

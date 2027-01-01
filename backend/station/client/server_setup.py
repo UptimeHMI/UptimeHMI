@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from station.client import pairing
+from station.server.account_file import hash_passwords
+from station.server.passwords import check_value
 from station.storage.files import load_json, save_json
 
 PASSWORD_LENGTH = 14
@@ -34,7 +36,7 @@ def create_server(base: Path, values: dict[str, Any]) -> str | None:
         return f"Use a password of at least {PASSWORD_LENGTH} characters."
     if password != values.get("confirm"):
         return "The passwords do not match."
-    accounts = {name or "admin": {"role": "admin", "password": password}}
+    accounts = {name or "admin": {"role": "admin", "passwordHash": check_value(password)}}
     save_json(server_file(base), {"host": host, "port": int(port), "accounts": accounts})
     return None
 
@@ -44,6 +46,8 @@ def run_server(base: Path) -> None:
     config = load_json(config_file)
     if not config:
         raise SystemExit("Set up this server in the UptimeHMI window first.")
+    hash_passwords(config_file)
+    config = load_json(config_file)
     host, port = str(config["host"]), int(config["port"])
     identity = pairing.server_identity(base / "server" / "tls", host)
     os.environ.update(

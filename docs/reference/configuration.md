@@ -93,7 +93,7 @@ Internal per-project worker spawned by `uptimehmi-projects`. Reads `UPTIME_HMI_W
 | `UPTIME_HMI_HOST` | `station`, `projects` | `127.0.0.1` | Specific IPv4 bind address (`0.0.0.0` is rejected). Non-loopback requires `UPTIME_HMI_ACCOUNTS`, `UPTIME_HMI_CERT`, and `UPTIME_HMI_KEY`. |
 | `UPTIME_HMI_PORT` | `station` | `4178` | TCP port (1–65535) for `uptimehmi-station`. |
 | `UPTIME_HMI_PROJECTS_PORT` | `projects` | `4188` | TCP port (1–65535) for `uptimehmi-projects`. |
-| `UPTIME_HMI_ACCOUNTS` | `station`, `projects` | Unset (local engineer) | JSON object mapping username to `{ "role", "password", "projects"? }`. While set, `projects` ignores `data/accounts.json`, where users created on the page are kept. Required for HTTPS and LAN mode. |
+| `UPTIME_HMI_ACCOUNTS` | `station`, `projects` | Unset (local engineer) | JSON object mapping username to `{ "role", "password" or "passwordHash", "projects"? }`. While set, `projects` ignores `data/accounts.json`, where users created on the page are kept. Required for HTTPS and LAN mode. |
 | `UPTIME_HMI_CERT` | `station`, `projects` | Unset | Path to PEM TLS certificate file (must be paired with `UPTIME_HMI_KEY` and `UPTIME_HMI_ACCOUNTS`). |
 | `UPTIME_HMI_KEY` | `station`, `projects` | Unset | Path to PEM TLS private key file. |
 | `UPTIME_HMI_OPC_ENDPOINTS` | `station` | `""` | Comma-separated list of approved `opc.tcp://` endpoints in addition to built-in demo endpoints. |
@@ -142,11 +142,11 @@ Created by `uptimehmi-app --server` on first run and updated atomically when acc
   "accounts": {
     "admin": {
       "role": "admin",
-      "password": "<14+ character password>"
+      "passwordHash": "<hash made by UptimeHMI>"
     },
     "line1-op": {
       "role": "operator",
-      "password": "<14+ character password>",
+      "passwordHash": "<hash made by UptimeHMI>",
       "projects": ["line-1"]
     }
   }
@@ -155,11 +155,12 @@ Created by `uptimehmi-app --server` on first run and updated atomically when acc
 
 - **Username**: 1–40 ASCII characters matching `[\w.-]{1,40}`.
 - **`role`**: One of `viewer`, `operator`, `engineer`, `admin`.
-- **`password`**: String of at least 14 characters.
+- **`passwordHash`**: Salted scrypt hash of the password, written by UptimeHMI. To use one in `UPTIME_HMI_ACCOUNTS`, create the user on **Users & roles** of a server and copy it from its file.
+- **`password`** (instead of `passwordHash`, or to replace it): A new password of at least 14 characters in plain text. The server replaces it by its hash at the next start. In `UPTIME_HMI_ACCOUNTS` it stays as you wrote it.
 - **`projects`** (optional, projects server only): Non-empty list of safe project IDs restricting the account to those panels. Omitting `projects` grants access to all projects.
 
 > **Note**
-> Never commit `server/server.json` or share real account passwords. When `uptimehmi-projects` is started directly without `accounts_file`, account edits made in the UI apply in memory only until restart.
+> Never commit `server/server.json` or share real account passwords or hashes. When `uptimehmi-projects` is started directly without `accounts_file`, account edits made in the UI apply in memory only until restart.
 
 ## TLS, certificates, and pairing
 

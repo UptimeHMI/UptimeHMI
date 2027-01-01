@@ -7,17 +7,16 @@ from station.client.logger import (
 )
 from station.server.config import accounts_from
 from station.server.projects import create_projects_app
-from tests.station.conftest import Served, cookie_of
+from tests.station.conftest import Served, cookie_of, password_in
 
-ACCOUNTS = accounts_from(
-    json.dumps(
-        {
-            "admin": {"role": "admin", "password": "example-admin-password"},
-            "op": {"role": "operator", "projects": ["north"], "password": "example-operator-pass"},
-            "viewer": {"role": "viewer", "password": "example-viewer-password"},
-        }
-    )
+LISTED = json.dumps(
+    {
+        "admin": {"role": "admin", "password": "example-admin-password"},
+        "op": {"role": "operator", "projects": ["north"], "password": "example-operator-pass"},
+        "viewer": {"role": "viewer", "password": "example-viewer-password"},
+    }
 )
+ACCOUNTS = accounts_from(LISTED)
 
 
 def settings(directory, **changes):
@@ -51,7 +50,7 @@ class Host(Served):
 
     def login(self, name):
         return cookie_of(
-            self.post("/api/login", {"name": name, "password": ACCOUNTS[name].password})
+            self.post("/api/login", {"name": name, "password": password_in(LISTED, name)})
         )
 
     def grant(self, cookie, project="north", client="pc-1"):

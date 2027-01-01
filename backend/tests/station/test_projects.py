@@ -15,7 +15,7 @@ from station.server.manager import Manager
 from station.server.projects import create_projects_app
 from station.widgets.custom import INSTALL_LIMIT
 from station.widgets.screens import LIMITS
-from tests.station.conftest import cookie_of, equal, wait_for
+from tests.station.conftest import cookie_of, equal, password_in, wait_for
 from tests.station.projects_setup import Host
 
 
@@ -147,30 +147,29 @@ def test_administration_rejects_invalid_ids_duplicates_cross_origin_and_unknown_
 
 
 def test_server_engineers_administer_and_scoped_engineers_design_assigned_stations(tmp_path):
-    accounts = accounts_from(
-        json.dumps(
-            {
-                "admin": {"role": "engineer", "password": "example-server-password"},
-                "design": {
-                    "role": "engineer",
-                    "projects": ["north"],
-                    "password": "example-design-password",
-                },
-                "panel": {
-                    "role": "operator",
-                    "projects": ["north"],
-                    "password": "example-panel-password",
-                },
-            }
-        )
+    listed = json.dumps(
+        {
+            "admin": {"role": "engineer", "password": "example-server-password"},
+            "design": {
+                "role": "engineer",
+                "projects": ["north"],
+                "password": "example-design-password",
+            },
+            "panel": {
+                "role": "operator",
+                "projects": ["north"],
+                "password": "example-panel-password",
+            },
+        }
     )
+    accounts = accounts_from(listed)
     north = "opc.tcp://north.example.test:4840/line"
     south = "opc.tcp://south.example.test:4840/line"
     host = Host(tmp_path, accounts, json.dumps({"north": north, "south": south}))
 
     def login(name):
         return cookie_of(
-            host.post("/api/login", {"name": name, "password": accounts[name].password})
+            host.post("/api/login", {"name": name, "password": password_in(listed, name)})
         )
 
     try:
@@ -337,14 +336,13 @@ def test_projects_server_forwards_a_save_over_128kb(tmp_path):
 
 
 def test_projects_live_websocket_ends_when_the_session_is_revoked(tmp_path):
-    accounts = accounts_from(
-        json.dumps({"admin": {"role": "engineer", "password": "example-server-password"}})
-    )
+    listed = json.dumps({"admin": {"role": "engineer", "password": "example-server-password"}})
+    accounts = accounts_from(listed)
     host = Host(tmp_path, accounts)
 
     def login():
         return cookie_of(
-            host.post("/api/login", {"name": "admin", "password": accounts["admin"].password})
+            host.post("/api/login", {"name": "admin", "password": password_in(listed, "admin")})
         )
 
     try:

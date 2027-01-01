@@ -9,7 +9,6 @@ from typing import Any
 
 from station.core import wire
 from station.server.config import Account
-from station.server.passwords import matches
 from station.server.sessions import Sessions
 
 _KEY_MS = 8 * 3600_000
@@ -43,9 +42,6 @@ class People(Sessions):
         for token, (user, _) in list(self._sessions.items()):
             if user["name"] != _ANYONE and user["name"] not in found:
                 del self._sessions[token]
-
-    def accepts(self, account: Account, password: str) -> bool:
-        return matches(account.password, password)
 
     def user(self, token: str) -> dict[str, Any] | None:
         found = super().user(token)

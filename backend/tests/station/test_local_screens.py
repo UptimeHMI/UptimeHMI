@@ -11,7 +11,7 @@ from station.client.server_off import keep_authority, kept_authority
 from station.client.session import screens_address
 from station.sequences.visits import Visits
 from station.server.config import Account
-from station.server.passwords import Verifiers, check_value, matches
+from station.server.passwords import NO_PASSWORD, check_value, is_check_value, matches
 
 
 def test_a_check_value_recognises_a_password_without_holding_it():
@@ -19,9 +19,9 @@ def test_a_check_value_recognises_a_password_without_holding_it():
     assert "correct horse" not in check and check != check_value("correct horse")
     assert matches(check, "correct horse") and not matches(check, "correct hors")
     for broken in ("", ".", "a.b", "AAAA.AAAA", check.partition(".")[0]):
-        assert not matches(broken, "")
-    verifiers = Verifiers()
-    assert verifiers.of("one") == verifiers.of("one") != verifiers.of("two")
+        assert not matches(broken, "") and not is_check_value(broken)
+    assert is_check_value(check) and not is_check_value(None)
+    assert is_check_value(NO_PASSWORD) and not matches(NO_PASSWORD, "")
 
 
 def test_a_visit_ticket_works_once_and_only_where_it_was_meant(tmp_path):
@@ -53,8 +53,8 @@ def test_known_people_get_in_and_nobody_can_set_up_a_project_here():
     assert people.user("") is None
     ana, eng = _person("ana", "operator", "a-secret"), _person("eng", "engineer", "e-secret")
     people.follow({"line": [ana, eng], "bay": [ana]})
-    assert people.accepts(people.accounts["ana"], "a-secret")
-    assert not people.accepts(people.accounts["ana"], "e-secret")
+    assert matches(people.accounts["ana"].check, "a-secret")
+    assert not matches(people.accounts["ana"].check, "e-secret")
     assert people.accounts["ana"].projects == ["line", "bay"]
     assert people.accounts["eng"] == Account(eng["check"], "operator", ["line"])
 

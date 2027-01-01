@@ -9,7 +9,6 @@ from typing import Any
 from station.core import wire
 from station.sequences.visits import Visits
 from station.server.folder_files import read_widgets, widgets_mark
-from station.server.passwords import Verifiers
 from station.server.sessions import Sessions
 
 
@@ -20,19 +19,18 @@ class Documents:
         self._manager = manager
         self._sessions = sessions
         self._visits = visits
-        self._verifiers = Verifiers()
 
     def _widgets(self, project: str) -> Path:
         return self._manager.directory / project / "widgets"
 
     def _users(self, project: str, client: str) -> list[dict[str, str]] | None:
         """The people who used this project on that PC, None while the server asks nobody to sign in.
-        Only a check value of a password leaves the server, and only for them."""
+        Only the check value of a password leaves the server, and only for them."""
         accounts = self._sessions.accounts
         if not accounts:
             return None
         return [
-            {"name": name, "role": held.role, "check": self._verifiers.of(held.password)}
+            {"name": name, "role": held.role, "check": held.check}
             for name in self._visits.known(client)
             if (held := accounts.get(name)) and (not held.projects or project in held.projects)
         ]

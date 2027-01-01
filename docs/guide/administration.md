@@ -111,7 +111,9 @@ Admins manage accounts on the **Users & roles** page of the server. Open `/proje
 
 When the server was set up with the launcher, changes are saved to `server/server.json`. When you start `uptimehmi-projects` yourself, they are saved to `data/accounts.json`. Only with `UPTIME_HMI_ACCOUNTS` set do changes last just until the server restarts; update your configuration to keep them.
 
-If the only admin forgets the password, stop the server and read or change it in that file. The passwords are stored in plain text, so let only administrators of the PC open the folder.
+The file holds only a hash of each password (`passwordHash`), from which the password cannot be read. Files of version 0.1.0b2 or older held the passwords in plain text. The server converts them when it starts, and everyone keeps their password. Backups you made before that still hold the old passwords: delete those backups, or give the users new passwords. An older version of UptimeHMI does not start with a converted file.
+
+If the only admin forgets the password, stop the server and add a new one to their entry in that file, for example `"password": "a-new-long-password"`. It replaces the old one, and the server turns it into a hash when it starts. Whoever can change this file can give themselves access, so let only administrators of the PC open the folder.
 
 ### Sessions and sign-in
 
@@ -276,7 +278,7 @@ A server bound to anything other than `127.0.0.1` requires accounts and HTTPS. S
 | `UPTIME_HMI_HOST` | The server's IPv4 address, for example `192.168.10.20` |
 | `UPTIME_HMI_PROJECTS_PORT` or `UPTIME_HMI_PORT` | Port for the projects server (4188) or standalone station (4178) |
 | `UPTIME_HMI_CERT`, `UPTIME_HMI_KEY` | Paths to the PEM certificate and key. Keep them outside the repository. |
-| `UPTIME_HMI_ACCOUNTS` | JSON: `{"name":{"role":"operator","password":"…","projects":["line-01"]}}`. `projects` is optional. |
+| `UPTIME_HMI_ACCOUNTS` | JSON: `{"name":{"role":"operator","password":"…","projects":["line-01"]}}`. `projects` is optional. Instead of `password` you can give a [`passwordHash`](../reference/configuration.md#server-settings-file-serverserverjson). |
 
 ```powershell
 $env:UPTIME_HMI_HOST = '192.168.10.20'
@@ -342,7 +344,7 @@ Paths are relative to the UptimeHMI home folder: the repository root when you ru
 | `data/station.sqlite`, `data/opc-client/` | Standalone station |
 | `data/sign-ins/` | [Sign-in log](#sign-in-log) |
 | `data/usage-ping.json` | [Usage ping](#usage-ping): whether it is on, its random ID and what was not sent yet |
-| `data/accounts.json` | Users and passwords of a server started without the launcher |
+| `data/accounts.json` | Users of a server started without the launcher, with the hashes of their passwords |
 | `data/opc-demo-heating/` | Simulated PLC certificates |
 | `server/server.json`, `server/tls/` | Launcher server settings, accounts and HTTPS identity |
 | `simulated-plcs.json` | Who may connect to the simulated PLCs of the start window |

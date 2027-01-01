@@ -17,7 +17,7 @@ from station.core import wire
 from station.runtime.app import create_station_app
 from station.server.config import accounts_from
 from station.storage.journal import Journal
-from tests.station.conftest import cookie_of, serve, wait_for
+from tests.station.conftest import cookie_of, password_in, serve, wait_for
 
 PUMP = {
     "id": "pump-on",
@@ -188,10 +188,11 @@ def assert_drained(notifier, journal, count):
 
 
 def test_notify_endpoints_are_admin_only_and_test_sends_through_both_channels(tmp_path):
-    accounts = accounts_from(
+    listed = (
         '{"root": {"role": "admin", "password": "example-admin-password"},'
         ' "eng": {"role": "engineer", "password": "example-engineer-only"}}'
     )
+    accounts = accounts_from(listed)
     app = create_station_app(":memory:", accounts=accounts)
     runtime = app.state.runtime
     fakes = Fakes()
@@ -200,7 +201,7 @@ def test_notify_endpoints_are_admin_only_and_test_sends_through_both_channels(tm
 
         def login(name):
             return cookie_of(
-                host.post("/api/login", {"name": name, "password": accounts[name].password})
+                host.post("/api/login", {"name": name, "password": password_in(listed, name)})
             )
 
         root, eng = login("root"), login("eng")

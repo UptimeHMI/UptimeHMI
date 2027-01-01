@@ -60,6 +60,7 @@ def projects(accounts_file: Path | None = None) -> None:
     """`accounts_file` receives account changes made in Users & roles. Without it and without accounts
     in the environment, `data/accounts.json` does."""
     from station.plant_demo.seed import first_start
+    from station.server.account_file import hash_passwords
     from station.server.projects import create_projects_app
     from station.server.usage_ping import PING_URL
 
@@ -70,6 +71,7 @@ def projects(accounts_file: Path | None = None) -> None:
         # Users made on the page are kept here. Accounts from the environment stay in charge.
         accounts_file = Path("data") / "accounts.json"
         if accounts_file.is_file():
+            hash_passwords(accounts_file)
             held = json.loads(accounts_file.read_text(encoding="utf-8"))
             settings["UPTIME_HMI_ACCOUNTS"] = json.dumps(held["accounts"])
     config = _configured(lambda: web_config(settings, managed=True))

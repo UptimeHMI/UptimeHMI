@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from station.core import wire
+from station.server.passwords import check_value, is_check_value
 from station.sync.config import is_safe_id
 
 ROLES = ("viewer", "operator", "engineer", "admin")
@@ -18,7 +19,8 @@ _ACCOUNT_NAME = re.compile(r"[\w.-]{1,40}", re.ASCII)
 
 @dataclass(frozen=True)
 class Account:
-    password: str
+    # Recognises the password. The password itself is not kept.
+    check: str
     role: str
     projects: list[str] | None = None
 
@@ -40,25 +42,27 @@ def valid_account_name(name: Any) -> bool:
     return isinstance(name, str) and _ACCOUNT_NAME.fullmatch(name) is not None
 
 
+def _check_from(account: Any) -> str | None:
+    """From the password in plain text or from its hash. A password wins: somebody typed it there to
+    replace the one they forgot."""
+    if (password := wire.field(account, "password")) is not None:
+        return check_value(password) if isinstance(password, str) and len(password) >= 14 else None
+    hashed = wire.field(account, "passwordHash")
+    return hashed if is_check_value(hashed) else None
+
+
 def accounts_from(raw: str) -> dict[str, Account]:
     entries = wire.loads(raw)
     if not isinstance(entries, dict):
         raise ValueError("Expected an account map")
     accounts: dict[str, Account] = {}
     for name, account in entries.items():
-        role, password, projects = (
-            wire.field(account, "role"),
-            wire.field(account, "password"),
-            None,
-        )
-        if (
-            not _ACCOUNT_NAME.fullmatch(name)
-            or role not in ROLES
-            or not isinstance(password, str)
-            or len(password) < 14
-        ):
+        role, projects = wire.field(account, "role"), None
+        check = _check_from(account)
+        if not _ACCOUNT_NAME.fullmatch(name) or role not in ROLES or check is None:
             raise ValueError(
-                "Invalid account. Provide a valid role and a password of at least 14 characters."
+                "Invalid account. Provide a valid role and a password of at least 14 characters,"
+                " or a passwordHash made by UptimeHMI."
             )
         if "projects" in account:
             projects = account["projects"]
@@ -68,7 +72,7 @@ def accounts_from(raw: str) -> dict[str, Account]:
                 or any(not isinstance(item, str) or not is_safe_id(item) for item in projects)
             ):
                 raise ValueError("Invalid project access list")
-        accounts[name] = Account(password, role, projects)
+        accounts[name] = Account(check, role, projects)
     if not accounts:
         raise ValueError("No accounts configured")
     return accounts

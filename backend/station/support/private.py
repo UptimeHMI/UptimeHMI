@@ -53,8 +53,9 @@ def scrubber(base: Path) -> Scrubber:
         accounts = load_json(file).get("accounts")
         for name, account in accounts.items() if isinstance(accounts, dict) else ():
             users.add(name)
-            if isinstance(account, dict) and isinstance(account.get("password"), str):
-                passwords.add(account["password"])
+            for key in ("password", "passwordHash"):
+                if isinstance(account, dict) and isinstance(account.get(key), str):
+                    passwords.add(account[key])
     projects, plcs = set(), set()
     for folder in project_folders(base):
         projects.add(folder.name)

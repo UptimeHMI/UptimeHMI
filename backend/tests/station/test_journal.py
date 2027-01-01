@@ -10,7 +10,7 @@ from station.runtime.app import create_station_app
 from station.server.config import accounts_from
 from station.storage.audit import GENESIS, append_entries, entry_hash
 from station.storage.journal import Journal
-from tests.station.conftest import cookie_of, serve
+from tests.station.conftest import cookie_of, password_in, serve
 
 
 @pytest.fixture
@@ -315,14 +315,15 @@ def test_migration_chains_an_existing_unchained_audit_trail_in_order(tmp_path):
 
 
 def test_audit_verification_endpoint_is_admin_only():
-    accounts = accounts_from(
+    listed = (
         '{"boss": {"role": "admin", "password": "example-admin-only"},'
         ' "eng": {"role": "engineer", "password": "example-engineer-only"}}'
     )
+    accounts = accounts_from(listed)
     with serve(create_station_app(":memory:", accounts=accounts)) as host:
 
         def cookie(name):
-            login = host.post("/api/login", {"name": name, "password": accounts[name].password})
+            login = host.post("/api/login", {"name": name, "password": password_in(listed, name)})
             assert login.status_code == 200
             return cookie_of(login)
 

@@ -6,12 +6,9 @@ identity. A worker that exits unexpectedly is restarted, up to a limit.
 """
 
 import asyncio
-import contextlib
-import json
 import logging
 import os
 import re
-import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,11 +21,13 @@ from station.core import wire
 from station.datalog import install_datalog
 from station.runtime.app import secure_app
 from station.sequences.host_routes import install_sequence_hosts
+from station.server.account_file import write_accounts
 from station.server.administer import administer
 from station.server.clients import install_clients
 from station.server.config import ROLES, Account, valid_account_name
 from station.server.forward import bridge, forward
 from station.server.manager import Manager
+from station.server.passwords import check_value
 from station.server.plc_access import install_plc_access
 from station.server.problem_report import install_problem_report
 from station.server.project_folder import install_project_folders
@@ -44,31 +43,6 @@ from station.sync.config import is_safe_id
 log = logging.getLogger("uptime_hmi")
 _PAGE = re.compile(r"[a-z0-9_-]{1,40}")
 _STOPPED_STREAM = "retry: 2500\nevent: stopped\ndata: {}\n\n"
-
-
-def _write_accounts(file: Path, accounts: dict[str, Account]) -> None:
-    """Replace the `accounts` map in the server settings file, keeping its other settings."""
-    settings = wire.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
-    if not isinstance(settings, dict):
-        raise RuntimeError("Server settings file is not a JSON object")
-    settings["accounts"] = {
-        name: {
-            "role": account.role,
-            "password": account.password,
-            **({"projects": account.projects} if account.projects else {}),
-        }
-        for name, account in accounts.items()
-    }
-    file.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(prefix=".accounts-", suffix=".tmp", dir=file.parent)
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as out:
-            json.dump(settings, out, indent=2)
-        os.replace(temporary, file)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            os.unlink(temporary)
-        raise
 
 
 def create_projects_app(
@@ -173,7 +147,7 @@ def create_projects_app(
 
     def apply(request: Request, changed: dict[str, Account], name: str) -> Response:
         if accounts_file is not None:
-            _write_accounts(accounts_file, changed)
+            write_accounts(accounts_file, changed)
         sessions.accounts = changed
         sessions.revoke(name, keep=sessions.token(request))
         return Json(listing())
@@ -203,9 +177,11 @@ def create_projects_app(
             raise Reply(400, f"Choose a role: {', '.join(ROLES)}")
         existing = current.get(name)
         if password in (None, "") and existing:
-            password = existing.password
+            check = existing.check
         elif not isinstance(password, str) or len(password) < 14:
             raise Reply(400, "Use a password of at least 14 characters.")
+        else:
+            check = check_value(password)
         if projects is not None and (
             not isinstance(projects, list)
             or any(not isinstance(item, str) or not is_safe_id(item) for item in projects)
@@ -213,7 +189,7 @@ def create_projects_app(
             raise Reply(400, "Invalid project access list")
         if name == identity.user["name"] and (role != "admin" or projects):
             raise Reply(400, "You cannot remove your own admin access.")
-        current[name] = Account(password, role, list(dict.fromkeys(projects)) if projects else None)
+        current[name] = Account(check, role, list(dict.fromkeys(projects)) if projects else None)
         if not any(
             account.role == "admin" and not account.projects for account in current.values()
         ):

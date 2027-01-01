@@ -25,7 +25,7 @@ from station.runtime.app import create_station_app
 from station.server.config import accounts_from
 from station.storage.audit import append_entry
 from station.storage.journal import Journal
-from tests.station.conftest import cookie_of, serve
+from tests.station.conftest import cookie_of, password_in, serve
 
 HOUR = 3600_000
 ZONE = timezone(timedelta(hours=1))
@@ -303,17 +303,18 @@ def test_a_restarted_station_resumes_the_timetable_without_replaying(journal, tm
 
 
 def test_report_endpoints_let_any_user_run_and_only_engineers_edit(tmp_path):
-    accounts = accounts_from(
+    listed = (
         '{"pat": {"role": "viewer", "password": "example-viewer-only"},'
         ' "eng": {"role": "engineer", "password": "example-engineer-only"}}'
     )
+    accounts = accounts_from(listed)
     app = create_station_app(":memory:", accounts=accounts, reports=tmp_path)
     runtime = app.state.runtime
     with serve(app) as host:
 
         def login(name):
             return cookie_of(
-                host.post("/api/login", {"name": name, "password": accounts[name].password})
+                host.post("/api/login", {"name": name, "password": password_in(listed, name)})
             )
 
         viewer, engineer = login("pat"), login("eng")

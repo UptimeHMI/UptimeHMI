@@ -8,6 +8,7 @@ import pytest
 from station.client import one_window, start_panel
 from station.client.server_setup import create_server, server_file
 from station.client.start_page import SCRIPTS, page
+from station.server.passwords import matches
 from station.storage.files import load_json, save_json
 
 FORM = {
@@ -47,7 +48,9 @@ def test_a_server_is_set_up_once(tmp_path):
     assert create_server(tmp_path, FORM) is None
     held = load_json(server_file(tmp_path))
     assert held["port"] == 4188
-    assert held["accounts"]["admin"]["role"] == "admin"
+    admin = held["accounts"]["admin"]
+    assert admin["role"] == "admin" and matches(admin["passwordHash"], FORM["password"])
+    assert FORM["password"] not in server_file(tmp_path).read_text(encoding="utf-8")
     assert "already" in create_server(tmp_path, {**FORM, "name": "other"})
     assert load_json(server_file(tmp_path)) == held
 

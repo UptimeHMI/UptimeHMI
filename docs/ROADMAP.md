@@ -16,7 +16,6 @@ What works today and what we want to do next. This is a plan, not a promise: the
 | **macOS support**             | Run the server and the client on a Mac                                                       |
 | **Ready-made Windows app**    | A tested `UptimeHMI.exe` to download, without building it yourself                           |
 | **Tests with real PLCs**      | Until now UptimeHMI is tested with one PLC. Next is a list of PLCs with server client config |
-| **Stronger password storage** | Passwords of app users stored as hashes instead of readable text on local server             |
 
 The source code may already start on Linux or macOS. We do not support that yet, so do not run a plant on it.
 

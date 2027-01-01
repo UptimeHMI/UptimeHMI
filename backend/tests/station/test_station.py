@@ -11,7 +11,7 @@ from station.runtime.app import Panel, create_station_app
 from station.runtime.station import Station
 from station.server.config import accounts_from
 from station.widgets.screens import DEFAULT_STYLE
-from tests.station.conftest import ENGINEER, OPERATOR, VIEWER, cookie_of, serve
+from tests.station.conftest import ENGINEER, OPERATOR, VIEWER, cookie_of, password_in, serve
 
 
 @pytest.fixture
@@ -126,14 +126,15 @@ def test_designer_edits_survive_restart_reject_stale_saves_and_stay_isolated(tmp
 
 
 def test_two_clients_share_readings_and_writes_and_only_authorized_users_write():
-    accounts = accounts_from(
+    listed = (
         '{"watch": {"role": "viewer", "password": "example-viewer-only"},'
         ' "change": {"role": "operator", "password": "example-operator-only"}}'
     )
+    accounts = accounts_from(listed)
     with serve(create_station_app(":memory:", accounts=accounts)) as host:
 
         def connect(name):
-            login = host.post("/api/login", {"name": name, "password": accounts[name].password})
+            login = host.post("/api/login", {"name": name, "password": password_in(listed, name)})
             assert login.status_code == 200
             cookie = cookie_of(login)
             return cookie, host.events("/api/stream", cookie)
@@ -198,14 +199,15 @@ def test_a_scoped_panel_gets_its_tags_once_then_only_changes():
 
 
 def test_panels_scope_their_stream_and_unscoped_panels_still_get_everything():
-    accounts = accounts_from(
+    listed = (
         '{"watch": {"role": "viewer", "password": "example-viewer-only"},'
         ' "change": {"role": "operator", "password": "example-operator-only"}}'
     )
+    accounts = accounts_from(listed)
     with serve(create_station_app(":memory:", accounts=accounts)) as host:
 
         def connect(name):
-            login = host.post("/api/login", {"name": name, "password": accounts[name].password})
+            login = host.post("/api/login", {"name": name, "password": password_in(listed, name)})
             cookie = cookie_of(login)
             stream = host.events("/api/stream", cookie)
             return cookie, stream, stream.read("stream")["id"]
