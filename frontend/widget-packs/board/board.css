@@ -1,0 +1,176 @@
+/* Board cards. Sizes follow the box of the widget (cqw, cqh), colours follow the theme. */
+.board {
+  --board-fill: color-mix(in srgb, var(--green) 82%, var(--panel));
+  --board-groove: color-mix(in srgb, var(--text) 9%, transparent);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  color: var(--text);
+  text-align: left;
+  background: var(--item-fill, var(--card-fill, var(--panel)));
+}
+.board[data-tone="warning"] {
+  --board-alert: var(--amber);
+  --board-fill: var(--amber);
+}
+.board[data-tone="alarm"] {
+  --board-alert: var(--red);
+  --board-fill: var(--red);
+}
+.board :is(b, strong) {
+  font-variant-numeric: tabular-nums;
+}
+.board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.board-head b {
+  font-weight: 650;
+}
+.board-head span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.board-head span[data-on]::before {
+  content: "";
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.board-head span[data-on="true"]::before {
+  border-color: var(--green);
+  background: var(--green);
+}
+/* Leaving the limits is the one thing that gets a filled mark. */
+.board[data-tone] .board-head span {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--panel);
+  background: var(--board-alert);
+}
+.board[data-tone] .board-head span::before {
+  display: none;
+}
+.sb-screens .sb-item:has(.board[data-tone="warning"]) {
+  border-color: var(--amber);
+}
+.sb-screens .sb-item:has(.board[data-tone="alarm"]) {
+  border-color: var(--red);
+}
+
+.board-figure {
+  font-family: var(--tall);
+  font-weight: 750;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.board-figure small {
+  margin-left: 0.2em;
+  font: 600 max(13px, 0.26em) var(--screen-font);
+  color: var(--muted);
+}
+.board-figure[data-size="main"] {
+  font-size: clamp(40px, min(44cqh, 33cqw), 260px);
+}
+.board-figure[data-size="large"] {
+  font-size: clamp(34px, min(26cqh, 27cqw), 180px);
+}
+.board-figure[data-size="row"] {
+  font-size: 30px;
+}
+
+.board-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--board-groove);
+}
+.board-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--board-fill);
+}
+.board-track b {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.board-blocks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+}
+.board-blocks i {
+  height: 20px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--board-groove);
+}
+.board-blocks b {
+  display: block;
+  height: 100%;
+  background: var(--board-fill);
+}
+.board-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.board-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-top: 8px;
+  border-top: 1px solid var(--board-groove);
+  font-size: 13px;
+}
+.board-foot span {
+  flex: 1;
+  color: var(--muted);
+}
+.board-foot b {
+  font-weight: 650;
+}
+.board-set {
+  min-width: 52px;
+  text-align: center;
+}
+.sb-screens .sb-item .board button.board-step {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 9px;
+  font: 600 20px/1 var(--screen-font);
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.sb-screens .sb-item .board button.board-step:enabled:hover {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+}

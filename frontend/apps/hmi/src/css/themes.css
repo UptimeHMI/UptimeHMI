@@ -34,6 +34,9 @@
   --grotesk: "Space Grotesk Variable", "Segoe UI", sans-serif;
   --barlow: Barlow, "Segoe UI", sans-serif;
   --jetbrains: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  /* Not in the font pickers: the numbers of the board widgets, and the text of the Evergreen theme. */
+  --tall: "Big Shoulders Display Variable", var(--condensed);
+  --instrument: "Instrument Sans Variable", "Segoe UI", sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

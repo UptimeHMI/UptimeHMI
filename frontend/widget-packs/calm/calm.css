@@ -1,0 +1,209 @@
+/* Calm cards. Sizes follow the box of the widget (cqw, cqh), colours follow the theme. */
+.calm {
+  --calm-ink: var(--text);
+  --calm-quiet: var(--muted);
+  --calm-mark: var(--green);
+  --calm-size: clamp(28px, min(44cqh, 20cqw), 120px);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 20px;
+  color: var(--calm-ink);
+  text-align: left;
+}
+.calm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+/* A long name keeps its line on a phone; the marks beside it move under it. */
+.calm-label {
+  flex: 1 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 550;
+}
+.calm-figure {
+  font-size: var(--calm-size);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* Light digits carry space at their left; this puts them in line with the text around them. */
+  margin-left: -0.05em;
+}
+.calm-figure small {
+  margin-left: 0.2em;
+  font-size: max(13px, 0.34em);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--calm-quiet);
+}
+.calm-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--calm-quiet);
+}
+.calm-state:is([data-zone], [data-on])::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--calm-mark);
+}
+.calm-state[data-on="false"]::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--calm-quiet);
+}
+/* Leaving the limits is the one thing that gets a filled mark. */
+.calm-state:is([data-zone="low"], [data-zone="high"]) {
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--panel);
+  background: var(--calm-mark);
+}
+.calm-state:is([data-zone="low"], [data-zone="high"])::before {
+  display: none;
+}
+
+/* Big figure */
+.calm-big {
+  padding-inline: 4px;
+}
+.calm-big .calm-row {
+  justify-content: flex-start;
+}
+.calm-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--calm-quiet);
+}
+.calm-note b {
+  font-weight: 600;
+  color: var(--calm-ink);
+}
+
+/* Zone bar */
+.calm-track {
+  position: relative;
+  flex: 1;
+  min-height: 84px;
+  margin: 0 2px;
+}
+.calm-zone {
+  position: absolute;
+  top: calc(50% - 16px);
+  padding: 0 2px;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--calm-quiet);
+}
+.calm-zone i {
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+.calm-zone[data-active="true"] {
+  font-weight: 600;
+  color: var(--calm-ink);
+}
+.calm-zone[data-active="true"] i {
+  background: color-mix(in srgb, var(--calm-mark) 62%, var(--panel));
+}
+.calm-marker {
+  position: absolute;
+  top: calc(50% - 24px);
+  width: 3px;
+  height: 48px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--calm-ink);
+  transition: left 0.4s ease-out;
+}
+.calm-marker b {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50%;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.calm-target {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--calm-ink);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.calm-track .calm-target {
+  position: absolute;
+  top: calc(50% - 7px);
+  margin-left: -7px;
+}
+
+/* Meter card */
+.calm-meter {
+  background: var(--panel);
+}
+.calm-meter[data-look="dark"] {
+  --calm-ink: #fff;
+  --calm-quiet: var(--rail-text);
+  --calm-mark: color-mix(in srgb, var(--green) 55%, #fff);
+  background: var(--rail);
+}
+/* After the dark look, so a value outside its limits keeps its colour there. */
+.calm[data-tone="warning"] {
+  --calm-mark: var(--amber);
+}
+.calm[data-tone="alarm"] {
+  --calm-mark: var(--red);
+}
+.calm-ticks {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: 22px;
+}
+.calm-ticks i {
+  width: 2px;
+  height: 60%;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--calm-quiet) 40%, transparent);
+}
+.calm-ticks i[data-on="true"] {
+  height: 100%;
+  background: var(--calm-ink);
+}
+.calm[data-tone] .calm-ticks i[data-on="true"] {
+  background: var(--calm-mark);
+}
+.calm-ends {
+  font-size: 11px;
+  color: var(--calm-quiet);
+}
+@media (prefers-reduced-motion: reduce) {
+  .calm-marker {
+    transition: none;
+  }
+}

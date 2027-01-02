@@ -38,7 +38,7 @@ UptimeHMI/
     packages/station-client/   # The only code that talks to the server
     packages/screens/   # Widgets, operator screens, trends
     packages/widget-sdk/       # defineWidget and field, for widget authors
-    widget-packs/ themes/      # Extensions, found by folder
+    widget-packs/ themes/      # Extensions, found by folder. Packs share widget-packs/_shared
   deploy/               # Docker and the Windows executable
   docs/                 # User guides (guide/) and reference (reference/)
 ```

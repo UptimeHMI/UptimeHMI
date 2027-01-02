@@ -26,6 +26,7 @@
   padding: 0;
   list-style: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 4px;
 }
@@ -42,11 +43,10 @@
   background: none;
 }
 .sb-screens .sb-alarmlist-name {
+  /* A long name takes a second line: an operator needs all of it, and the Ack button beside it. */
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .sb-screens .sb-alarmlist small {
   color: var(--muted);
@@ -54,8 +54,6 @@
 }
 .sb-screens .sb-alarmlist-name small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .sb-screens .sb-badge {
   flex: none;

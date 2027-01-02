@@ -57,14 +57,14 @@
 /* Per-widget appearance arrives as --item-* custom properties (and --text); unset ones follow the theme. */
 .sb-screens .sb-item {
   /* A widget at the default radius sends none, so it follows the project theme's. */
-  --item-radius: var(--theme-radius, 10px);
+  --item-radius: var(--theme-radius, var(--card-radius, 10px));
   position: absolute;
   min-height: 0;
   padding: var(--item-pad, 8px 10px);
   gap: 4px;
   overflow: hidden;
   color: var(--text);
-  background: var(--item-fill, var(--panel));
+  background: var(--item-fill, var(--card-fill, var(--panel)));
   border-color: var(--item-stroke, var(--line));
   box-shadow: var(--item-shadow, none);
   border-radius: var(--item-radius, 10px);

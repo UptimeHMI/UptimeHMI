@@ -59,7 +59,7 @@ export function AlarmList({
           {shown.slice(0, maxRows).map((a) => {
             const acked = a.ackAt !== null;
             return (
-              <li key={a.id} data-acked={acked || undefined}>
+              <li key={a.id} data-severity={a.severity} data-acked={acked || undefined}>
                 <span className="sb-badge" data-tone={acked ? "muted" : "alert"}>
                   {acked ? "Acked" : "Active"}
                 </span>

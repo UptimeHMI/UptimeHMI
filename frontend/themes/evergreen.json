@@ -1,0 +1,22 @@
+{
+  "name": "Evergreen",
+  "scheme": "dark",
+  "colors": {
+    "panel": "#121917",
+    "bg": "#070b0a",
+    "text": "#f1f6f3",
+    "muted": "#98a9a1",
+    "line": "#25312c",
+    "accent": "#34d399",
+    "soft": "#10302a",
+    "green": "#10b981",
+    "red": "#ff6b57",
+    "pipe": "#35443e",
+    "primary": "#0b7a56",
+    "primary-hover": "#0d8760",
+    "on-primary": "#ffffff",
+    "rail": "#080d0b",
+    "rail-text": "#98a9a1",
+    "rail-line": "#1b2420"
+  }
+}

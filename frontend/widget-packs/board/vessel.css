@@ -1,0 +1,42 @@
+.board-vessel {
+  position: relative;
+  flex: 1;
+  min-height: 80px;
+  border: 2px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 14px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.board-vessel i {
+  position: absolute;
+  inset: auto 0 0;
+  /* Muted enough for the number that stands on it, in light and dark themes. */
+  background: color-mix(in srgb, var(--board-fill) 62%, var(--panel));
+  transition: height 0.4s ease-out;
+}
+.board-vessel > b {
+  position: absolute;
+  inset-inline: 0;
+  padding: 2px 7px;
+  border-bottom: 2px dashed color-mix(in srgb, var(--text) 50%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+}
+.board-vessel .board-figure {
+  position: absolute;
+  inset: 0 0 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.board-vessel .board-figure small {
+  align-self: center;
+  margin-top: 0.5em;
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-vessel i {
+    transition: none;
+  }
+}
