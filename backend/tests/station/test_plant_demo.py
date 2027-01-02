@@ -250,6 +250,42 @@ def test_hot_water_dashboard_follows_the_heat():
     assert {"tank", "led", "toggle", "alarmlist"} <= set(kinds.values())
 
 
+def test_hot_water_glance_page_uses_the_calm_widgets():
+    project = parse_project(plant_demo.hot_water())
+    widgets = next(p for p in project["layout"]["pages"] if p["id"] == "glance")["widgets"]
+    calm = {w["id"]: w for w in widgets if w["kind"] == "custom"}
+    assert {w["plugin"] for w in calm.values()} == {"calm-figure", "calm-zones", "calm-meter"}
+    tags = {tag["id"]: tag["type"] for tag in project["opc"]["tags"]}
+    bound = {name: bind["tag"] for w in calm.values() for name, bind in w.get("binds", {}).items()}
+    assert set(bound) == {"target", "running"}
+    assert all(tags[w["tag"]] == "number" for w in calm.values())
+    # The limits on the page are the limits of the alarms, so the two never disagree.
+    alarms = {rule["id"]: rule["threshold"] for rule in project["alarms"] if "threshold" in rule}
+    assert calm["glance-temp"]["props"]["high"] == alarms["tank-temp-hi"]
+    assert calm["glance-level"]["props"]["low"] == alarms["tank-level-lo"]
+
+
+def test_hot_water_board_uses_every_board_widget():
+    project = parse_project(plant_demo.hot_water())
+    widgets = next(p for p in project["layout"]["pages"] if p["id"] == "board")["widgets"]
+    board = {w["id"]: w for w in widgets if w["kind"] == "custom"}
+    kinds = {"board-main", "board-vessel", "board-equipment", "board-rows"}
+    assert {w["plugin"] for w in board.values()} == kinds
+    tags = {tag["id"]: tag for tag in project["opc"]["tags"]}
+    binds = {
+        (w["id"], name): bind["tag"] for w in board.values() for name, bind in w["binds"].items()
+    }
+    assert set(binds.values()) <= set(tags)
+    writes = {"target", "adjust"}
+    assert all(tags[tag]["writable"] for (_, name), tag in binds.items() if name in writes)
+    assert all(tags[bind["tag"]]["writable"] for bind in board["board-controls"]["binds"].values())
+    # The limits on the page are the limits of the alarms, so the two never disagree.
+    alarms = {rule["id"]: rule["threshold"] for rule in project["alarms"] if "threshold" in rule}
+    assert board["board-temp"]["props"]["low"] == alarms["tank-temp-lo"]
+    assert board["board-temp"]["props"]["high"] == alarms["tank-temp-hi"]
+    assert board["board-level"]["props"]["low"] == alarms["tank-level-lo"]
+
+
 def test_demo_controls_use_the_new_inputs():
     pages = parse_project(plant_demo.hot_water())["layout"]["pages"]
     controls = next(page for page in pages if page["id"] == "controls")

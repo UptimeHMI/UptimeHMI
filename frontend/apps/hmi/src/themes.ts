@@ -30,6 +30,8 @@ const files = import.meta.glob<unknown>("../../../themes/[!_]*.json", {
   eager: true,
   import: "default",
 });
+/** A theme may bring a CSS file of the same name for what colours cannot say. */
+import.meta.glob("../../../themes/[!_]*.css", { eager: true });
 
 function loadThemes(): Record<string, string> {
   const names: Record<string, string> = { ...builtin };

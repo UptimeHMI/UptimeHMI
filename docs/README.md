@@ -69,6 +69,8 @@ UptimeHMI is an HMI in the browser for PLCs with OPC UA or Modbus TCP. One serve
 | Dashboard of the demo plant                          | Controls that write to the PLC          |
 | ![Reports](images/reports.png)                       | ![Trends](images/trends.png)            |
 | Reports                                              | Multi-pen trends                        |
+| ![Plant board](images/hot-water-board.png)           |                                         |
+| Plant board in the Evergreen theme                   |                                         |
 
 ## Conventions
 

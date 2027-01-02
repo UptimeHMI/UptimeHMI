@@ -79,7 +79,7 @@ Draw a screen on the canvas: drag widgets into place, connect them with pipes an
 |                                                                                          |                                                                                          |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | ![The widget picker with its groups](docs/images/designer-widgets.png)                   | ![A plant screen previewed at the width of a phone](docs/images/designer-phone.png)      |
-| **64 widgets** in groups, from tanks and valves to charts, or add your own               | **Preview** the same page on a desktop, tablet or phone                                  |
+| **71 widgets** in groups, from tanks and valves to charts, or add your own               | **Preview** the same page on a desktop, tablet or phone                                  |
 
 - **Decide what a widget does:** open a page, a pop-up or a trend on a click, ask before writing to the PLC, limit it to some roles, or show it only while a tag is on.
 - **Design on a second screen:** open the designer in its own window, or full screen.

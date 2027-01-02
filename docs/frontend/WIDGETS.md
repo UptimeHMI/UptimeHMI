@@ -105,7 +105,7 @@ Slots are saved as normal tag bindings, so live updates, components and the "tag
 - Always handle `value === undefined`. A zero in place of a missing reading can mislead an operator.
 - Use the theme's colours, such as `var(--text)`, `var(--muted)`, `var(--panel)`, `var(--accent)`, `var(--green)` and `var(--red)`.
 - Show state with text or shape as well as colour.
-- Import only from `@uptimehmi/widget-sdk`, `react` and `lucide-react`. A test stops a widget importing other parts of the app.
+- Import only from `@uptimehmi/widget-sdk`, `react`, `lucide-react`, your own files and `widget-packs/_shared`, which holds what the built-in packs share: limits, numbers, the distance to a setpoint, and the labels a screen reader needs. A test stops a widget importing other parts of the app.
 
 A pack that fails to load is skipped and named in the browser console. The server still checks the role, range and lock of every write.
 
@@ -120,4 +120,6 @@ There are two ways:
 pnpm new:theme night-shift
 ```
 
-Edit the colours in `themes/night-shift.json`, then pick **Night shift** from the theme menu. `pnpm test` checks that every colour is present and that text is readable. The four built-in themes are in `apps/hmi/src/css/themes.css`.
+For what colours cannot say, such as the font, the page background or the surface of cards, add a CSS file of the same name (`themes/night-shift.css`) and start each rule with `:root[data-theme="night-shift"]`. `themes/evergreen.css` is an example. A theme made in the app holds colours only.
+
+Edit the colours in `themes/night-shift.json`, then pick **Night shift** from the theme menu. `pnpm test` checks that every colour is present and that text is readable. The four basic themes are in `apps/hmi/src/css/themes.css`.

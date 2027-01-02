@@ -35,7 +35,7 @@ You can change the rail, and each panel remembers its own choice:
 - **Pin.** The pin at the top of the rail keeps it open. Unpin it and it hides when the mouse leaves; move the mouse to the left edge of the window to bring it back. The button at the left of the header does the same, which is handy on a touch panel.
 - **Width.** Drag the right edge of the rail. Drag it all the way to the left for a floating bar with only the symbols; point at a symbol to see its name. Double-click the edge for the normal width.
 
-**Header.** The header shows the project name, **Station connected** or **Station offline**, the number of connected panels and the station time. It also holds a **Control room** link (on a projects server), the theme picker (**Light**, **Dark**, **Slate**, **High contrast**, **UptimeHMI**), the language picker (EN, FR) and **Sign out**. The language setting translates the navigation and header labels; page content stays in English.
+**Header.** The header shows the project name, **Station connected** or **Station offline**, the number of connected panels and the station time. It also holds a **Control room** link (on a projects server), the theme picker (**Light**, **Dark**, **Slate**, **High contrast**, **Evergreen**, **UptimeHMI**), the language picker (EN, FR) and **Sign out**. The language setting translates the navigation and header labels; page content stays in English.
 
 **Banners.** Banners under the page title warn you about conditions that affect commands:
 
@@ -134,7 +134,7 @@ A shelved rule neither raises nor notifies, and shelving ends its active occurre
 
 ### Alarm list widget
 
-Screens can also contain an **Alarm list** widget. It shows active alarms with an **All** or **Unacked** filter, **Ack** per row and **Ack all**. When more alarms are active than fit, it shows **+N more**.
+Screens can also contain an **Alarm list** widget. It shows active alarms with an **All** or **Unacked** filter, **Ack** per row and **Ack all**. A long alarm name takes a second line. When more alarms are active than fit, it shows **+N more**.
 
 Acknowledging and shelving need the Operator role or higher. Engineers create and edit rules; see [Alarms and notifications](alarms-and-notifications.md).
 

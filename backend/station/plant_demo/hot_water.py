@@ -16,7 +16,9 @@ from station.plant_demo.build import (
     _state,
     _write,
 )
+from station.plant_demo.hot_water_board import board
 from station.plant_demo.hot_water_dashboard import dashboard
+from station.plant_demo.hot_water_glance import glance
 
 
 def hot_water() -> dict[str, Any]:
@@ -44,7 +46,15 @@ def hot_water() -> dict[str, Any]:
         _bool("ImmersionEnable", "Immersion heater enable", True),
         _bool("AutoMakeup", "Automatic make-up", True),
     ]
-    layout = [pages.overview(), dashboard(), pages.controls(), pages.trends(), pages.alarms()]
+    layout = [
+        pages.overview(),
+        dashboard(),
+        glance(),
+        board(),
+        pages.controls(),
+        pages.trends(),
+        pages.alarms(),
+    ]
     return {
         "name": "Hot water & heat pump",
         "recipes": [
